@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Our Anniversary Journey</title>
+    <style>
+      :root {
+        --bg-color: #fdfbf7;
+        --card-bg: #ffffff;
+        --text-main: #2c2c2c;
+        --text-muted: #666666;
+        --accent: #d4a373;
+        --accent-hover: #bc8a5f;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
+          Arial, sans-serif;
+        background-color: var(--bg-color);
+        color: var(--text-main);
+        scroll-snap-type: y mandatory;
+        overflow-y: hidden; /* Locked until 'Yes' is clicked */
+        height: 100vh;
+      }
+
+      /* Modal Overlay */
+      .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.6);
+        backdrop-filter: blur(8px);
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem;
+        transition:
+          opacity 0.5s ease,
+          visibility 0.5s;
+      }
+
+      .modal-overlay.hidden {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+
+      .modal-card {
+        background: #ffffff;
+        padding: 2.5rem 2rem;
+        border-radius: 20px;
+        text-align: center;
+        max-width: 420px;
+        width: 100%;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+      }
+
+      .modal-card h2 {
+        font-size: 1.6rem;
+        margin-bottom: 0.75rem;
+        color: var(--text-main);
+      }
+
+      .modal-card p {
+        color: var(--text-muted);
+        font-size: 0.95rem;
+        margin-bottom: 2rem;
+        line-height: 1.4;
+      }
+
+      .btn-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 1.5rem;
+        position: relative;
+        min-height: 50px;
+      }
+
+      .btn {
+        padding: 0.75rem 2rem;
+        font-size: 1rem;
+        font-weight: 600;
+        border: none;
+        border-radius: 30px;
+        cursor: pointer;
+        transition:
+          transform 0.2s ease,
+          background-color 0.2s ease;
+      }
+
+      .btn-yes {
+        background-color: var(--accent);
+        color: #ffffff;
+      }
+
+      .btn-yes:hover {
+        background-color: var(--accent-hover);
+        transform: scale(1.05);
+      }
+
+      .btn-no {
+        background-color: #e0e0e0;
+        color: #555555;
+        position: absolute;
+        transition: all 0.15s ease-out;
+      }
+
+      /* Layout & Story Components */
+      header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        padding: 1.25rem 2rem;
+        background: rgba(253, 251, 247, 0.85);
+        backdrop-filter: blur(8px);
+        z-index: 10;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+      }
+
+      header h1 {
+        font-size: 1.1rem;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        font-weight: 600;
+      }
+
+      .story-card {
+        scroll-snap-align: start;
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 5rem 1.5rem 2rem;
+        view-timeline-name: --cardTimeline;
+        view-timeline-axis: block;
+      }
+
+      .card-content {
+        background: var(--card-bg);
+        max-width: 900px;
+        width: 100%;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        display: flex;
+        flex-direction: column;
+        animation-name: slideAndFade;
+        animation-fill-mode: both;
+        animation-timeline: --cardTimeline;
+        animation-range: entry 10% cover 40%;
+      }
+
+      @media (min-width: 768px) {
+        .card-content {
+          flex-direction: row;
+          align-items: center;
+        }
+        .story-card:nth-child(even) .card-content {
+          flex-direction: row-reverse;
+        }
+      }
+
+      .card-image {
+        flex: 1;
+        min-height: 250px;
+        max-height: 400px;
+        overflow: hidden;
+      }
+
+      .card-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .card-text {
+        flex: 1;
+        padding: 2.5rem;
+      }
+
+      .story-number {
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        color: var(--accent);
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+      }
+
+      .story-title {
+        font-size: 1.75rem;
+        margin-bottom: 1rem;
+        line-height: 1.2;
+      }
+
+      .story-desc {
+        color: var(--text-muted);
+        line-height: 1.6;
+        font-size: 1rem;
+      }
+
+      @keyframes slideAndFade {
+        from {
+          opacity: 0;
+          transform: translateY(60px) scale(0.95);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="modal-overlay" id="questionModal">
+      <div class="modal-card">
+        <h2>Before we begin...</h2>
+        <p>Will you continue walking through this journey with me?</p>
+        <div class="btn-container" id="btnContainer">
+          <button class="btn btn-yes" id="yesBtn">Yes! ❤️</button>
+          <button class="btn btn-no" id="noBtn">No</button>
+        </div>
+      </div>
+    </div>
+
+    <main>
+      <section class="story-card" id="chapter1">
+        <article class="card-content">
+          <div class="card-image">
+            <img src="./assets/first.jpg" alt="Chapter 1" />
+          </div>
+          <div class="card-text">
+            <p class="story-number">Chapter 01</p>
+            <h2 class="story-title">Where It All Began</h2>
+            <p class="story-desc">
+              A cozy restaurant, accidental eye contact, and a simple text
+              message turn into story
+            </p>
+          </div>
+        </article>
+      </section>
+
+      <section class="story-card">
+        <article class="card-content">
+          <div class="card-image">
+            <img src="./assets/second.jpg" alt="Chapter 2" />
+          </div>
+          <div class="card-text">
+            <p class="story-number">Chapter 02</p>
+            <h2 class="story-title">Sunset Viewing With You</h2>
+            <p class="story-desc">
+              Chasing golden hour, playing our favorite tracks, and watching the
+              sky change colors right beside you.
+            </p>
+          </div>
+        </article>
+      </section>
+
+      <section class="story-card">
+        <article class="card-content">
+          <div class="card-image">
+            <img src="./assets/third.jpg" alt="Chapter 3" />
+          </div>
+          <div class="card-text">
+            <p class="story-number">Chapter 03</p>
+            <h2 class="story-title">My First Battle of the Bands Victory</h2>
+            <p class="story-desc">
+              Taking the stage, feeling the adrenaline, and sharing the thrill
+              of achieving a dream with you cheering me on.
+            </p>
+          </div>
+        </article>
+      </section>
+
+      <section class="story-card">
+        <article class="card-content">
+          <div class="card-image">
+            <img src="./assets/fourth.jpg" alt="Chapter 4" />
+          </div>
+          <div class="card-text">
+            <p class="story-number">Chapter 04</p>
+            <h2 class="story-title">First Time I Saw You Perform</h2>
+            <p class="story-desc">
+              Watching you own the spotlight with grace, talent, and confidence.
+              I was completely captivated from the very first second.
+            </p>
+          </div>
+        </article>
+      </section>
+
+      <section class="story-card">
+        <article class="card-content">
+          <div class="card-image">
+            <img src="./assets/fifth.jpg" alt="Chapter 5" />
+          </div>
+          <div class="card-text">
+            <p class="story-number">Chapter 05</p>
+            <h2 class="story-title">To the Deepest Ocean</h2>
+            <p class="story-desc">
+              Diving into new adventures together, floating in open waters, and
+              realizing my love for you goes deeper than the sea.
+            </p>
+          </div>
+        </article>
+      </section>
+
+      <section class="story-card">
+        <article class="card-content">
+          <div class="card-image">
+            <img src="./assets/sixth.jpg" alt="Chapter 6" />
+          </div>
+          <div class="card-text">
+            <p class="story-number">Chapter 06</p>
+            <h2 class="story-title">Capturing Moments</h2>
+            <p class="story-desc">
+              Freezing time through the lens—preserving smiles, candid laughs,
+              and memories kept forever in thousands of photos.
+            </p>
+          </div>
+        </article>
+      </section>
+
+      <section class="story-card">
+        <article class="card-content">
+          <div class="card-image">
+            <img src="./assets/seventh.jpg" alt="Chapter 7" />
+          </div>
+          <div class="card-text">
+            <p class="story-number">Chapter 07</p>
+            <h2 class="story-title">Building a Business With You</h2>
+            <p class="story-desc">
+              Teaming up, brainstorming ideas, and learning that working
+              together makes us an unstoppable team.
+            </p>
+          </div>
+        </article>
+      </section>
+
+      <section class="story-card">
+        <article class="card-content">
+          <div class="card-image">
+            <img src="./assets/eigth.jpg" alt="Chapter 8" />
+          </div>
+          <div class="card-text">
+            <p class="story-number">Chapter 08</p>
+            <h2 class="story-title">College Graduation Day</h2>
+            <p class="story-desc">
+              Celebrating years of hard work, wearing the cap and gown, and
+              stepping confidently into a bright future side by side.
+            </p>
+          </div>
+        </article>
+      </section>
+
+      <section class="story-card">
+        <article class="card-content">
+          <div class="card-image">
+            <img src="./assets/ninth.jpg" alt="Chapter 9" />
+          </div>
+          <div class="card-text">
+            <p class="story-number">Chapter 09</p>
+            <h2 class="story-title">Building Dreams</h2>
+            <p class="story-desc">
+              Supporting each other's goals, celebrating wins big and small, and
+              enjoying quiet mornings together.
+            </p>
+          </div>
+        </article>
+      </section>
+
+      <section class="story-card">
+        <article class="card-content">
+          <div class="card-image">
+            <img src="./assets/tenth.jpg" alt="Chapter 10" />
+          </div>
+          <div class="card-text">
+            <p class="story-number">Chapter 10</p>
+            <h2 class="story-title">To Forever & Beyond</h2>
+            <p class="story-desc">
+              Ten chapters down, a lifetime to go. Happy Anniversary to my
+              favorite person.
+            </p>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <script>
+      const noBtn = document.getElementById("noBtn");
+      const yesBtn = document.getElementById("yesBtn");
+      const modal = document.getElementById("questionModal");
+
+      // Position the 'No' button initially next to 'Yes'
+      function initNoBtn() {
+        noBtn.style.left = "calc(50% + 45px)";
+        noBtn.style.top = "0px";
+      }
+      initNoBtn();
+
+      // Repel No Button on Hover / Touch
+      function dodgeNoButton() {
+        const padding = 20;
+        const btnWidth = noBtn.offsetWidth;
+        const btnHeight = noBtn.offsetHeight;
+
+        const maxX = window.innerWidth - btnWidth - padding;
+        const maxY = window.innerHeight - btnHeight - padding;
+
+        const randomX = Math.max(padding, Math.floor(Math.random() * maxX));
+        const randomY = Math.max(padding, Math.floor(Math.random() * maxY));
+
+        // Move button anywhere across the screen
+        noBtn.style.position = "fixed";
+        noBtn.style.left = `${randomX}px`;
+        noBtn.style.top = `${randomY}px`;
+      }
+
+      noBtn.addEventListener("mouseenter", dodgeNoButton);
+      noBtn.addEventListener("touchstart", (e) => {
+        e.preventDefault();
+        dodgeNoButton();
+      });
+
+      // Handle Yes Click
+      yesBtn.addEventListener("click", () => {
+        modal.classList.add("hidden");
+        document.body.style.overflowY = "scroll";
+      });
+    </script>
+  </body>
+</html>
